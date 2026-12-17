@@ -1,40 +1,52 @@
-"""Build one short iced matcha latte recipe and write it out.
+"""Iced matcha latte recipe in grams — writes entry.txt.
 
-The grader runs this as `python3 -P -s main.py` and expects a single
-UTF-8 text at MAKEFUN_OUTPUT_DIR/entry.txt. Standard library only.
+The recipe is a single template filled from measured amounts, so the
+quantities live in one place and the text stays byte-stable run to run.
 """
 
 import os
+from pathlib import Path
 
+# Measured amounts for one glass. Mass in grams, water in Celsius.
 MATCHA_G = 2
 WATER_G = 30
+WATER_C = 80
 MILK_G = 150
 HONEY_G = 10
+TIP_LOW_C = 75
+TIP_HIGH_C = 80
+TIP_BITTER_C = 85
 
-STEPS = [
-    "Iced matcha latte, one glass.",
-    "Whisk {m} g ceremonial matcha with {w} g water at 80\u00b0C until "
-    "smooth and frothy.".format(m=MATCHA_G, w=WATER_G),
-    "Fill a glass with ice, pour in {k} g cold milk, then pour the "
-    "matcha slowly over the back of a spoon so it settles in a green "
-    "layer on top.".format(k=MILK_G),
-    "Stir in {h} g honey.".format(h=HONEY_G),
-    "Tip: water over 85\u00b0C makes matcha bitter \u2014 keep it at "
-    "75-80\u00b0C and the green stays bright.",
-]
-
-
-def build_recipe():
-    return "\n".join(STEPS)
+TEMPLATE = (
+    "Iced matcha latte, one glass.\n"
+    "Whisk {matcha} g ceremonial matcha, {water} g water at {temp}°C "
+    "and {honey} g honey until smooth and frothy.\n"
+    "Fill a glass with ice, pour in {milk} g cold milk, then pour the matcha "
+    "slowly over the back of a spoon so it settles in a green layer on top.\n"
+    "Tip: water over {bitter}°C makes matcha bitter — keep it at "
+    "{low}-{high}°C and the green stays bright.\n"
+)
 
 
-def write_entry(text):
-    directory = os.environ.get("MAKEFUN_OUTPUT_DIR", ".")
-    os.makedirs(directory, exist_ok=True)
-    target = os.path.join(directory, "entry.txt")
-    with open(target, "w", encoding="utf-8") as out:
-        out.write(text)
+def build_recipe() -> str:
+    amounts = {
+        "matcha": MATCHA_G,
+        "water": WATER_G,
+        "temp": WATER_C,
+        "honey": HONEY_G,
+        "milk": MILK_G,
+        "bitter": TIP_BITTER_C,
+        "low": TIP_LOW_C,
+        "high": TIP_HIGH_C,
+    }
+    return TEMPLATE.format(**amounts)
+
+
+def main() -> None:
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "."))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(build_recipe(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    write_entry(build_recipe())
+    main()
